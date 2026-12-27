@@ -23,6 +23,17 @@ SMNTCS Simple Events Widget turns posts, pages and WooCommerce products into eve
 * Choose the sort order and an optional line break between date and title
 * Dates follow your site's language and date format
 
+= Custom post types =
+
+To add the Event meta box to an already registered `workshop` post type and include its events in the widget, add this filter to a site-specific plugin or your child theme's `functions.php` file.
+
+`
+add_filter( 'smntcs_simple_events_post_types', function ( $post_types ) {
+	$post_types[] = 'workshop';
+	return $post_types;
+} );
+`
+
 == Installation ==
 
 1. Upload `smntcs-simple-events-widget` to the `/wp-content/plugins/` directory.

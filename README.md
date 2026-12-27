@@ -30,6 +30,17 @@ You pick a start date and, if you want, an end date, right in the editor. Then y
 5. Go to `Customize » Widgets`, add the `Simple Events Widget` to the required sidebar.
 6. Adjust the widget settings according to your needs.
 
+## Custom post types
+
+To add the Event meta box to an already registered `workshop` post type and include its events in the widget, add this filter to a site-specific plugin or your child theme's `functions.php` file.
+
+```php
+add_filter( 'smntcs_simple_events_post_types', function ( $post_types ) {
+	$post_types[] = 'workshop';
+	return $post_types;
+} );
+```
+
 ## Plugin page
 
 You can find the plugin on [Wordpress.org](https://wordpress.org/plugins/smntcs-simple-events-widget/).

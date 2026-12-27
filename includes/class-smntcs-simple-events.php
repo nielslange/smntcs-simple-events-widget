@@ -61,17 +61,49 @@ class SMNTCS_Simple_Events {
 	}
 
 	/**
+	 * Get the post types that support events.
+	 *
+	 * @param string[] $defaults Default post types for the editor or widget.
+	 * @return string[] The filtered post types.
+	 */
+	public static function get_event_post_types( $defaults ) {
+		/**
+		 * Filters the post types used by the Event meta box and the widget.
+		 *
+		 * @param string[] $defaults Posts and pages, plus products in the widget or when WooCommerce is active.
+		 */
+		$post_types = apply_filters( 'smntcs_simple_events_post_types', $defaults );
+		if ( ! is_array( $post_types ) ) {
+			return [];
+		}
+
+		$valid = [];
+		foreach ( $post_types as $post_type ) {
+			if ( ! is_string( $post_type ) || empty( $post_type ) || 'any' === $post_type ) {
+				continue;
+			}
+
+			if ( in_array( $post_type, $defaults, true ) || post_type_exists( $post_type ) ) {
+				$valid[ $post_type ] = $post_type;
+			}
+		}
+
+		return array_values( $valid );
+	}
+
+	/**
 	 * Register meta box.
 	 *
 	 * @return void
 	 */
 	public function add_meta_boxes() {
-		add_meta_box( 'meta-box-id', __( 'Event', 'smntcs-simple-events-widget' ), [ $this, 'display_callback' ], 'post', 'side' );
-		add_meta_box( 'meta-box-id', __( 'Event', 'smntcs-simple-events-widget' ), [ $this, 'display_callback' ], 'page', 'side' );
-
-		// Add meta box for WooCommerce products if WooCommerce is active.
+		$defaults = [ 'post', 'page' ];
 		if ( class_exists( 'WooCommerce' ) ) {
-			add_meta_box( 'meta-box-id', __( 'Event', 'smntcs-simple-events-widget' ), [ $this, 'display_callback' ], 'product', 'side' );
+			$defaults[] = 'product';
+		}
+
+		foreach ( self::get_event_post_types( $defaults ) as $post_type ) {
+			add_meta_box( 'meta-box-id', __( 'Event', 'smntcs-simple-events-widget' ), [ $this, 'display_callback' ], $post_type, 'side' );
 		}
 	}
 

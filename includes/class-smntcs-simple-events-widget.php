@@ -44,7 +44,7 @@ class SMNTCS_Simple_Events_Widget extends WP_Widget {
 		}
 
 		$query_args = [
-			'post_type'      => [ 'post', 'page', 'product' ],
+			'post_type'      => SMNTCS_Simple_Events::get_event_post_types( [ 'post', 'page', 'product' ] ),
 			'meta_key'       => 'datepicker_start',
 			'orderby'        => 'meta_value',
 			'order'          => $sort_order,
@@ -74,11 +74,12 @@ class SMNTCS_Simple_Events_Widget extends WP_Widget {
 			];
 		}
 
-		$the_query = new WP_Query( $query_args );
+		// An empty post type list would make WP_Query fall back to posts.
+		$the_query = empty( $query_args['post_type'] ) ? null : new WP_Query( $query_args );
 
 		$date_title_separator = ! empty( $instance['date_title_line_break'] ) ? ': <br />' : ': ';
 
-		if ( $the_query->have_posts() ) {
+		if ( $the_query && $the_query->have_posts() ) {
 			echo '<ul>';
 			while ( $the_query->have_posts() ) {
 				$the_query->the_post();
